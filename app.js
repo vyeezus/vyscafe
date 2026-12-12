@@ -361,6 +361,7 @@ function renderCart() {
     });
   }
   document.getElementById('place-order-btn').disabled = cart.length === 0;
+  if (cartTotalEl) cartTotalEl.textContent = '$' + (cart.length * PRICE_PER_DRINK).toFixed(2);
 }
 
 function openCart() {
@@ -378,9 +379,11 @@ document.getElementById('cart-btn').addEventListener('click', openCart);
 document.getElementById('cart-close').addEventListener('click', closeCart);
 cartOverlay.addEventListener('click', closeCart);
 
-document.getElementById('place-order-btn').addEventListener('click', () => {
+const PRICE_PER_DRINK = 8; // display only; the real price is set in netlify/functions/stripe-checkout.js
+
+document.getElementById('place-order-btn').addEventListener('click', async () => {
   const nameInput = document.getElementById('order-name');
-  const customerName = nameInput ? nameInput.value.trim() : 'Guest';
+  const customerName = nameInput ? nameInput.value.trim() : '';
 
   if (!customerName) {
     showToast("Please enter your name!");
@@ -388,16 +391,60 @@ document.getElementById('place-order-btn').addEventListener('click', () => {
     return;
   }
 
-  const orderData = [...cart];
-  closeCart();
-  confirmOverlay.classList.add('open');
-  cart = [];
-  if (nameInput) nameInput.value = ''; // Reset name
-  renderCart();
-
-  // Send email notification in the background
-  sendEmailNotification(orderData, customerName);
+  const btn = document.getElementById('place-order-btn');
+  btn.disabled = true;
+  btn.textContent = 'Opening checkout...';
+  try {
+    // Remember the order so we can email it once payment is confirmed.
+    localStorage.setItem('pendingOrder', JSON.stringify({ items: cart, customerName }));
+    const res = await fetch('/.netlify/functions/stripe-checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: customerName,
+        items: cart.map(i => ({
+          name: i.drink.name,
+          detail: [
+            `Sugar: ${i.sugar}`, `Ice: ${i.ice}`,
+            i.coldWhisked ? 'Cold whisked' : '',
+            i.extraMatcha ? 'Extra matcha' : '',
+            ...i.toppings.map(t => t.label),
+          ].filter(Boolean).join(', '),
+        })),
+      }),
+    });
+    const data = await res.json();
+    if (!data.url) throw new Error(data.error || 'Checkout failed');
+    window.location.href = data.url;
+  } catch (err) {
+    console.error(err);
+    showToast('Could not start payment. Please try again.', 3500);
+    btn.textContent = 'Pay & Place Order';
+    btn.disabled = cart.length === 0;
+  }
 });
+
+// Back from Stripe: confirm payment, then email the order and show the thank-you.
+async function handlePaymentReturn() {
+  const params = new URLSearchParams(location.search);
+  const sessionId = params.get('session_id');
+  if (params.get('paid') !== '1' || !sessionId) return;
+  history.replaceState({}, '', location.pathname);
+  if (localStorage.getItem('emailed_' + sessionId)) return;
+  try {
+    const res = await fetch('/.netlify/functions/stripe-checkout?session_id=' + encodeURIComponent(sessionId));
+    const { paid } = await res.json();
+    if (!paid) { showToast('Payment not completed.', 3500); return; }
+    const pending = JSON.parse(localStorage.getItem('pendingOrder') || 'null');
+    localStorage.setItem('emailed_' + sessionId, '1');
+    localStorage.removeItem('pendingOrder');
+    confirmOverlay.classList.add('open');
+    if (pending) sendEmailNotification(pending.items, pending.customerName);
+  } catch (err) {
+    console.error(err);
+    showToast('Could not confirm payment. Check your email receipt.', 4000);
+  }
+}
 document.getElementById('confirm-close').addEventListener('click', () => {
   confirmOverlay.classList.remove('open');
 });
@@ -416,6 +463,7 @@ function showToast(msg, durationMs = 2200) {
   await initMenu();
   renderDrinks();
   renderCart();
+  handlePaymentReturn();
 })();
 
 // ─── EMAIL NOTIFICATIONS ─────────────────────────────────────
