@@ -21,7 +21,7 @@ const stripe = (path, key, params) =>
   }).then(r => r.json());
 
 exports.handler = async (event) => {
-  const key = process.env.STRIPE_SECRET_KEY;
+  const key = process.env.STRIPE_SECRET_KEY || process.env.stripe_secret_key;
   if (!key) return json(500, { error: 'Payments are not configured yet.' });
 
   if (event.httpMethod === 'GET') {
