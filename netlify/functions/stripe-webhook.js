@@ -76,9 +76,9 @@ function buildEmail(session) {
 }
 
 exports.handler = async (event) => {
-  const secret = process.env.STRIPE_WEBHOOK_SECRET;
-  const resendKey = process.env.RESEND_API_KEY;
-  const to = process.env.ORDER_EMAIL_TO;
+  const secret = process.env.STRIPE_WEBHOOK_SECRET || process.env.stripe_webhook_secret;
+  const resendKey = process.env.RESEND_API_KEY || process.env.resend_api_key;
+  const to = process.env.ORDER_EMAIL_TO || process.env.order_email_to;
   if (!secret || !resendKey || !to) return { statusCode: 500, body: 'Not configured' };
 
   const payload = event.isBase64Encoded ? Buffer.from(event.body, 'base64').toString('utf8') : event.body;
@@ -100,7 +100,7 @@ exports.handler = async (event) => {
       'Idempotency-Key': `order-${session.id}`,
     },
     body: JSON.stringify({
-      from: process.env.ORDER_EMAIL_FROM || "Vy's Cafe <onboarding@resend.dev>",
+      from: process.env.ORDER_EMAIL_FROM || process.env.order_email_from || "Vy's Cafe <onboarding@resend.dev>",
       to: [to],
       subject,
       html,
