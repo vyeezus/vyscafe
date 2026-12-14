@@ -47,6 +47,8 @@ exports.handler = async (event) => {
   p.set('payment_intent_data[description]', `Vy's Cafe order for ${name}`);
   p.set('metadata[customer]', name);
   items.forEach((it, i) => {
+    // Order details ride along on the session so the webhook can email them.
+    p.set(`metadata[item_${i + 1}]`, `${String(it.name || 'Drink')} | ${String(it.detail || '')}`.slice(0, 480));
     p.set(`line_items[${i}][quantity]`, '1');
     p.set(`line_items[${i}][price_data][currency]`, 'usd');
     p.set(`line_items[${i}][price_data][unit_amount]`, String(PRICE_CENTS));
