@@ -111,6 +111,10 @@ function getSVG(id, large) {
   return svg.replace(/width="80"/, 'width="100"').replace(/height="96"/, 'height="120"');
 }
 
+// Display only; the real price is set in netlify/functions/stripe-checkout.js
+const PRICE_PER_DRINK = 8;
+const PRICE_LABEL = '$' + PRICE_PER_DRINK;
+
 function renderDrinks() {
   Object.keys(DRINKS).forEach(cat => {
     const grid = grids[cat];
@@ -123,7 +127,7 @@ function renderDrinks() {
           ${d.seasonal || d.tag ? `<div class="card-badges">${d.seasonal ? '<div class="tag-seasonal">Seasonal</div>' : ''}${d.tag ? `<div class="tag-seasonal">${d.tag}</div>` : ''}</div>` : ''}
           <div class="card-desc">${d.desc}</div>
         </div>
-        <div class="card-hint">Customize ✦</div>
+        <div class="card-hint">${PRICE_LABEL} · Customize ✦</div>
       </div>`).join('');
     grid.querySelectorAll('.drink-card').forEach(card => {
       card.addEventListener('click', () => openModal(card.dataset.id, card.dataset.cat));
@@ -343,7 +347,7 @@ function renderCart() {
       <div class="cart-item" data-cart-id="${item.id}">
         <div class="cart-item-icon">${getSVG(item.drink.id, false)}</div>
         <div class="cart-item-info">
-          <div class="cart-item-name">${item.drink.name}</div>
+          <div class="cart-item-name">${item.drink.name} · ${PRICE_LABEL}</div>
           <div class="cart-item-detail">
             Sugar: ${item.sugar} · Ice: ${item.ice}
             ${item.coldWhisked ? '<br>+ Cold whisked' : ''}
@@ -378,8 +382,6 @@ function closeCart() {
 document.getElementById('cart-btn').addEventListener('click', openCart);
 document.getElementById('cart-close').addEventListener('click', closeCart);
 cartOverlay.addEventListener('click', closeCart);
-
-const PRICE_PER_DRINK = 8; // display only; the real price is set in netlify/functions/stripe-checkout.js
 
 document.getElementById('place-order-btn').addEventListener('click', async () => {
   const nameInput = document.getElementById('order-name');
