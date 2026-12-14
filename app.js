@@ -397,8 +397,6 @@ document.getElementById('place-order-btn').addEventListener('click', async () =>
   btn.disabled = true;
   btn.textContent = 'Opening checkout...';
   try {
-    // Remember the order so we can email it once payment is confirmed.
-    localStorage.setItem('pendingOrder', JSON.stringify({ items: cart, customerName }));
     const res = await fetch('/.netlify/functions/stripe-checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -426,7 +424,7 @@ document.getElementById('place-order-btn').addEventListener('click', async () =>
   }
 });
 
-// Back from Stripe: confirm payment, then email the order and show the thank-you.
+// Back from Stripe: confirm payment and show the thank-you (the order email is sent by the server webhook).
 async function handlePaymentReturn() {
   const params = new URLSearchParams(location.search);
   const sessionId = params.get('session_id');
@@ -437,11 +435,8 @@ async function handlePaymentReturn() {
     const res = await fetch('/.netlify/functions/stripe-checkout?session_id=' + encodeURIComponent(sessionId));
     const { paid } = await res.json();
     if (!paid) { showToast('Payment not completed.', 3500); return; }
-    const pending = JSON.parse(localStorage.getItem('pendingOrder') || 'null');
     localStorage.setItem('emailed_' + sessionId, '1');
-    localStorage.removeItem('pendingOrder');
     confirmOverlay.classList.add('open');
-    if (pending) sendEmailNotification(pending.items, pending.customerName);
   } catch (err) {
     console.error(err);
     showToast('Could not confirm payment. Check your email receipt.', 4000);
@@ -467,120 +462,3 @@ function showToast(msg, durationMs = 2200) {
   renderCart();
   handlePaymentReturn();
 })();
-
-// ─── EMAIL NOTIFICATIONS ─────────────────────────────────────
-async function sendEmailNotification(orderItems, customerName = 'Guest') {
-  if (!orderItems || orderItems.length === 0) return;
-
-  const accessKey = '7668e711-744f-42c8-8e9c-d561620bb4c7';
-
-  const placedAt = new Date();
-  const whenStr = placedAt.toLocaleString(undefined, {
-    weekday: 'short',
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-
-  const total = orderItems.length;
-  const bar = '-'.repeat(44);
-  const rule = '='.repeat(44);
-
-  const orderSummary = orderItems
-    .map((item, index) => {
-      const n = index + 1;
-      const title = item.drink.name.toUpperCase();
-      const underline = '  ' + '-'.repeat(title.length);
-      const lab = (label, value) => `      ${label.padEnd(11)} |  ${value}`;
-      const rows = [
-        bar,
-        `  DRINK ${n} OF ${total}`,
-        bar,
-        '',
-        `  ${title}`,
-        underline,
-        '',
-        lab('Sugar', item.sugar),
-        lab('Ice', item.ice),
-      ];
-      if (item.coldWhisked) {
-        rows.push(lab('Whisk', 'Cold whisked'));
-      }
-      if (item.extraMatcha) {
-        rows.push(lab('Extra', '+1g matcha'));
-      }
-      if (item.toppings && item.toppings.length > 0) {
-        rows.push(lab('Toppings', item.toppings.map((t) => t.label).join(', ')));
-      }
-      rows.push('');
-      return rows.join('\n');
-    })
-    .join('\n');
-
-  const messageBody = [
-    "        NEW ORDER  |  Vy's Matcha",
-    '',
-    rule,
-    '',
-    `  For        ${customerName}`,
-    `  Ordered    ${whenStr}`,
-    `  Drinks     ${total}`,
-    '',
-    rule,
-    '',
-    orderSummary.trimEnd(),
-    '',
-    bar,
-    '',
-  ].join('\n');
-
-  const formData = {
-    access_key: accessKey,
-    subject: `New order: ${customerName} (${total} drink${total === 1 ? '' : 's'})`,
-    from_name: "Vy's Cafe Order System",
-    message: messageBody,
-  };
-
-  try {
-    const response = await fetch('https://api.web3forms.com/submit', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(formData),
-    });
-    const raw = await response.text();
-    let result;
-    try {
-      result = JSON.parse(raw);
-    } catch {
-      const looksLikeHtml = /^\s*</.test(raw);
-      console.error(
-        'Order email: non-JSON response',
-        'status=',
-        response.status,
-        looksLikeHtml ? '(HTML / security page — see Web3Forms or network)' : raw.slice(0, 300)
-      );
-      if (looksLikeHtml) {
-        console.error(
-          'Order email: HTML/security response — use https live site; check ad-block or VPN.'
-        );
-      } else {
-        console.error('Order email: unexpected non-JSON response', raw.slice(0, 500));
-      }
-      return;
-    }
-    if (!response.ok) {
-      console.error('Order email: HTTP', response.status, result);
-      return;
-    }
-    if (result.success) {
-      console.log('Order notification sent successfully.', result);
-    } else {
-      const detail = result.message || result.error || JSON.stringify(result);
-      console.error('Email notification failed:', detail, result);
-    }
-  } catch (err) {
-    console.error('Error sending email notification:', err);
-  }
-}
