@@ -549,3 +549,5 @@ input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); }
 }
 
 .card-price { font-family: 'Lora', serif; font-size: 14px; font-weight: 500; color: var(--matcha-deep); }
+
+.tab-btn[hidden], .category-panel[hidden] { display: none !important; }

@@ -74,7 +74,8 @@
      ============================================================ -->
 <div class="tabs" role="tablist">
   <button class="tab-btn active" data-cat="matcha" role="tab" aria-selected="true">Matcha Drinks</button>
-  <button class="tab-btn" data-cat="nonmatcha" role="tab" aria-selected="false">Beyond Matcha</button>
+  <!-- Beyond Matcha hidden for now: remove the hidden attribute (and the one on panel-nonmatcha) to bring it back -->
+  <button class="tab-btn" data-cat="nonmatcha" role="tab" aria-selected="false" hidden>Beyond Matcha</button>
 </div>
 
 <!-- ============================================================
@@ -93,7 +94,7 @@
 <!-- ============================================================
      NON-MATCHA PANEL
      ============================================================ -->
-<section class="category-panel" id="panel-nonmatcha" role="tabpanel">
+<section class="category-panel" id="panel-nonmatcha" role="tabpanel" hidden>
   <!-- Jasmine Green Teas -->
   <div class="sec-row">
     <span class="sec-label">Jasmine Green Tea</span>
