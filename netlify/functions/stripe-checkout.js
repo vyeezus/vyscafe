@@ -3,6 +3,7 @@
 // Price is set here on the server so customers can't change it.
 const PRICE_CENTS = 800; // $8 per drink
 const EXTRA_MATCHA_CENTS = 100; // +$1 for extra matcha
+const CREAM_TOP_CENTS = 50; // +$0.50 for cream top
 const API = 'https://api.stripe.com/v1';
 
 const json = (status, body) => ({
@@ -52,7 +53,7 @@ exports.handler = async (event) => {
     p.set(`metadata[item_${i + 1}]`, `${String(it.name || 'Drink')} | ${String(it.detail || '')}`.slice(0, 480));
     p.set(`line_items[${i}][quantity]`, '1');
     p.set(`line_items[${i}][price_data][currency]`, 'usd');
-    p.set(`line_items[${i}][price_data][unit_amount]`, String(PRICE_CENTS + (it.extraMatcha === true ? EXTRA_MATCHA_CENTS : 0)));
+    p.set(`line_items[${i}][price_data][unit_amount]`, String(PRICE_CENTS + (it.extraMatcha === true ? EXTRA_MATCHA_CENTS : 0) + (it.creamTop === true ? CREAM_TOP_CENTS : 0)));
     p.set(`line_items[${i}][price_data][product_data][name]`, String(it.name || 'Drink').slice(0, 100));
     if (it.detail) p.set(`line_items[${i}][price_data][product_data][description]`, String(it.detail).slice(0, 300));
   });

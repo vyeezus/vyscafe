@@ -115,7 +115,9 @@ function getSVG(id, large) {
 const PRICE_PER_DRINK = 8;
 const PRICE_LABEL = '$' + PRICE_PER_DRINK;
 const EXTRA_MATCHA_PRICE = 1; // also set in netlify/functions/stripe-checkout.js
-const itemPrice = (it) => PRICE_PER_DRINK + (it.extraMatcha ? EXTRA_MATCHA_PRICE : 0);
+const CREAM_TOP_PRICE = 0.5; // also set in netlify/functions/stripe-checkout.js
+const itemPrice = (it) => PRICE_PER_DRINK + (it.extraMatcha ? EXTRA_MATCHA_PRICE : 0) + (it.creamTop ? CREAM_TOP_PRICE : 0);
+const fmtPrice = (n) => '$' + (Number.isInteger(n) ? n : n.toFixed(2));
 
 function renderDrinks() {
   Object.keys(DRINKS).forEach(cat => {
@@ -305,10 +307,11 @@ creamTopBtn.addEventListener('click', () => {
   modal.creamTop = !modal.creamTop;
   creamTopBtn.classList.toggle('selected', modal.creamTop);
   creamTopBtn.setAttribute('aria-pressed', String(modal.creamTop));
+  updateAddBtn();
 });
 
 function updateAddBtn() {
-  document.getElementById('add-to-order').textContent = 'Add to Order · $' + itemPrice(modal);
+  document.getElementById('add-to-order').textContent = 'Add to Order · ' + fmtPrice(itemPrice(modal));
 }
 
 document.getElementById('qty-minus').addEventListener('click', () => {
@@ -349,11 +352,11 @@ function renderCart() {
       <div class="cart-item" data-cart-id="${item.id}">
         <div class="cart-item-icon">${getSVG(item.drink.id, false)}</div>
         <div class="cart-item-info">
-          <div class="cart-item-name">${item.drink.name} · $${itemPrice(item)}</div>
+          <div class="cart-item-name">${item.drink.name} · ${fmtPrice(itemPrice(item))}</div>
           <div class="cart-item-detail">
             Sugar: ${item.sugar} · Ice: ${item.ice}
             ${item.extraMatcha ? '<br>+ Extra Matcha (+$1)' : ''}
-            ${item.creamTop ? '<br>+ Cream top' : ''}
+            ${item.creamTop ? '<br>+ Cream top (+$0.50)' : ''}
             ${item.toppings.length ? '<br>+ ' + item.toppings.map(t => t.label).join(', ') : ''}
           </div>
         </div>
@@ -407,6 +410,7 @@ document.getElementById('place-order-btn').addEventListener('click', async () =>
         items: cart.map(i => ({
           name: i.drink.name,
           extraMatcha: !!i.extraMatcha,
+          creamTop: !!i.creamTop,
           detail: [
             `Sugar: ${i.sugar}`, `Ice: ${i.ice}`,
             i.extraMatcha ? 'Extra matcha' : '',
