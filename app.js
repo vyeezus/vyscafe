@@ -126,9 +126,9 @@ function renderDrinks() {
           <div class="card-name">${d.popular ? '<span class="tag-favorite"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L15 12L12 22L9 12L12 2Z M2 12L12 15L22 12L12 9L2 12Z"></path></svg></span>' : ''}${d.name}</div>
           ${d.seasonal || d.tag ? `<div class="card-badges">${d.seasonal ? '<div class="tag-seasonal">Seasonal</div>' : ''}${d.tag ? `<div class="tag-seasonal">${d.tag}</div>` : ''}</div>` : ''}
           ${d.unavailable ? '<div class="card-badges"><div class="tag-unavailable">Unavailable</div></div>' : ''}
-          <div class="card-desc">${d.desc}</div>
+          <div class="card-price">${PRICE_LABEL}</div>
         </div>
-        <div class="card-hint">${d.unavailable ? 'Currently unavailable' : PRICE_LABEL + ' · Customize ✦'}</div>
+        <div class="card-hint">${d.unavailable ? 'Currently unavailable' : 'Customize ✦'}</div>
       </div>`).join('');
     grid.querySelectorAll('.drink-card').forEach(card => {
       card.addEventListener('click', () => openModal(card.dataset.id, card.dataset.cat));
