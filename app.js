@@ -197,8 +197,12 @@ document.getElementById('modal-close').addEventListener('click', closeModal);
 modalOverlay.addEventListener('click', e => { if (e.target === modalOverlay) closeModal(); });
 
 // Sugar
+// Only these drinks can be made with no sugar
+const NO_SUGAR_OK = new Set(['reg', 'jas', 'pan']);
+
 function renderSugar() {
-  sugarContainer.innerHTML = SUGAR_LEVELS.map(s => `
+  const levels = modal.drink && NO_SUGAR_OK.has(modal.drink.id) ? SUGAR_LEVELS : SUGAR_LEVELS.filter(l => l !== 'No');
+  sugarContainer.innerHTML = levels.map(s => `
     <button class="milk-opt${s === 'Regular' ? ' selected' : ''}" data-sugar="${s}">${s}</button>`).join('');
   sugarContainer.querySelectorAll('[data-sugar]').forEach(btn => {
     btn.addEventListener('click', () => {
