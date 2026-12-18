@@ -75,13 +75,13 @@ const toast = document.getElementById('toast');
 // ─── RENDER DRINKS ───────────────────────────────────────────
 const CUSTOM_IMAGES = {
   bs: './brown_sugar.png',
-  ein: './matcha_einspanner_clear.jpg',
-  reg: './regular_matcha_clear.jpg',
-  str: './str_matcha_clear.jpg',
-  bbm: './blueberry_matcha_clear.jpg',
-  jas: './jas_matcha_v12_final_clear.jpg',
-  pan: './pandan_matcha_clear.jpg',
-  map: './maple_matcha_v12_final_clear.jpg',
+  ein: './matcha_einspanner_clear_v2.jpg',
+  reg: './regular_matcha_clear_v2.jpg',
+  str: './str_matcha_clear_v2.jpg',
+  bbm: './blueberry_matcha_clear_v2.jpg',
+  jas: './jas_matcha_v12_final_clear_v2.jpg',
+  pan: './pandan_matcha_clear_v2.jpg',
+  map: './maple_matcha_v12_final_clear_v2.jpg',
   jstr: './strawberry_jasmine_clear.jpg',
   jman: './mango_jasmine_clear.jpg',
   jpas: './passionfruit_jasmine_clear.jpg',
@@ -91,7 +91,7 @@ const CUSTOM_IMAGES = {
   jh: './honey_jasmine_clear.jpg',
   coc: './coconut_cloud_clear.jpg',
   ube: './ube_matcha_clear.jpg',
-  bct: './banana_bread_matcha.jpg',
+  bct: './banana_bread_matcha_v2.jpg',
 };
 
 /** Product photos with alpha — skip multiply so transparent PNGs render correctly */
