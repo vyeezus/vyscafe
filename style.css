@@ -537,3 +537,13 @@ input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); }
   .cart-drawer { width: 100%; }
   .mascot-peek { width: 140px; height: 140px; right: -15px; }
 }
+
+/* Unavailable drinks: greyed out, not orderable */
+.drink-card.unavailable { cursor: not-allowed; filter: grayscale(1); opacity: 0.5; }
+.drink-card.unavailable:hover { transform: none; box-shadow: none; border-color: rgba(168,200,158,0.3); }
+.drink-card.unavailable .card-hint { opacity: 1; }
+.tag-unavailable {
+  display: inline-block; background: rgba(0,0,0,0.06); border: 1px solid rgba(0,0,0,0.2);
+  color: var(--stone); font-size: 8px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase;
+  padding: 1px 6px; border-radius: 20px;
+}

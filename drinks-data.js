@@ -10,10 +10,10 @@ window.BASE_DRINKS = {
     { id: 'jas', name: 'Jasmine Matcha', desc: 'Matcha latte infused with jasmine tea', emoji: '🌸', seasonal: false },
     { id: 'reg', name: 'Regular Matcha Latte', desc: 'Classic matcha latte', emoji: '🍵', seasonal: false },
     { id: 'pan', name: 'Pandan Matcha', desc: 'Pandan infused matcha latte', emoji: '🌿', seasonal: false },
-    { id: 'coc', name: 'Coconut Cloud', desc: 'Coconut water with matcha cream top', emoji: '🥥', seasonal: false },
+    { id: 'coc', name: 'Coconut Cloud', desc: 'Coconut water with matcha cream top', emoji: '🥥', seasonal: false, unavailable: true },
     { id: 'map', name: 'Salted Maple Matcha', desc: 'Matcha with pure maple syrup', emoji: '🍁', seasonal: false },
     { id: 'ube', name: 'Ube Matcha', desc: 'Matcha latte with ube cold foam', emoji: '💜', seasonal: false },
-    { id: 'bct', name: 'Banana Cream Top Matcha', desc: 'Matcha latte with banana cream top', emoji: '🍌', seasonal: false },
+    { id: 'bct', name: 'Banana Bread Matcha', desc: 'Matcha latte with banana bread', emoji: '🍌', seasonal: false },
   ],
   jasmine: [
     { id: 'jh', name: 'Honey Jasmine', desc: 'Jasmine green tea with wildflower honey', emoji: '🍯' },

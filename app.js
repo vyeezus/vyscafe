@@ -91,7 +91,7 @@ const CUSTOM_IMAGES = {
   jh: './honey_jasmine.jpg',
   coc: './coconut_cloud.jpg',
   ube: './ube_matcha.jpg',
-  bct: './banana_cream_top_matcha.jpg',
+  bct: './banana_bread_matcha.jpg',
 };
 
 /** Product photos with alpha — skip multiply so transparent PNGs render correctly */
@@ -120,14 +120,15 @@ function renderDrinks() {
     const grid = grids[cat];
     if (!grid) return;
     grid.innerHTML = DRINKS[cat].map(d => `
-      <div class="drink-card" data-id="${d.id}" data-cat="${cat}" tabindex="0" role="button" aria-label="Customize ${d.name}">
+      <div class="drink-card${d.unavailable ? ' unavailable' : ''}" data-id="${d.id}" data-cat="${cat}" tabindex="${d.unavailable ? '-1' : '0'}" role="button" aria-label="${d.unavailable ? d.name + ' (currently unavailable)' : 'Customize ' + d.name}"${d.unavailable ? ' aria-disabled="true"' : ''}>
         <div class="card-svg">${getSVG(d.id, false)}</div>
         <div class="card-body">
           <div class="card-name">${d.popular ? '<span class="tag-favorite"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L15 12L12 22L9 12L12 2Z M2 12L12 15L22 12L12 9L2 12Z"></path></svg></span>' : ''}${d.name}</div>
           ${d.seasonal || d.tag ? `<div class="card-badges">${d.seasonal ? '<div class="tag-seasonal">Seasonal</div>' : ''}${d.tag ? `<div class="tag-seasonal">${d.tag}</div>` : ''}</div>` : ''}
+          ${d.unavailable ? '<div class="card-badges"><div class="tag-unavailable">Unavailable</div></div>' : ''}
           <div class="card-desc">${d.desc}</div>
         </div>
-        <div class="card-hint">${PRICE_LABEL} · Customize ✦</div>
+        <div class="card-hint">${d.unavailable ? 'Currently unavailable' : PRICE_LABEL + ' · Customize ✦'}</div>
       </div>`).join('');
     grid.querySelectorAll('.drink-card').forEach(card => {
       card.addEventListener('click', () => openModal(card.dataset.id, card.dataset.cat));
@@ -157,7 +158,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 // ─── MODAL ───────────────────────────────────────────────────
 function openModal(id, cat) {
   const drink = DRINKS[cat].find(d => d.id === id);
-  if (!drink) return;
+  if (!drink || drink.unavailable) return;
   modal = { drink, cat, sugar: 'Regular', toppings: [], milk: 'Oat', ice: 'Regular', qty: 1, extraMatcha: false, coldWhisked: false };
 
   modalName.textContent = drink.name;
