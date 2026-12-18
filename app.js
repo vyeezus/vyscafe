@@ -44,7 +44,7 @@ const SUGAR_LEVELS = ['No', 'Low', 'Regular', 'Extra'];
 
 // ─── STATE ───────────────────────────────────────────────────
 let cart = [];
-let modal = { drink: null, sugar: 'Regular', toppings: [], milk: 'Oat', ice: 'Regular', qty: 1, coldWhisked: false };
+let modal = { drink: null, sugar: 'Regular', toppings: [], milk: 'Oat', ice: 'Regular', qty: 1, creamTop: false };
 let activeCategory = 'matcha';
 
 // ─── DOM ─────────────────────────────────────────────────────
@@ -114,6 +114,8 @@ function getSVG(id, large) {
 // Display only; the real price is set in netlify/functions/stripe-checkout.js
 const PRICE_PER_DRINK = 8;
 const PRICE_LABEL = '$' + PRICE_PER_DRINK;
+const EXTRA_MATCHA_PRICE = 1; // also set in netlify/functions/stripe-checkout.js
+const itemPrice = (it) => PRICE_PER_DRINK + (it.extraMatcha ? EXTRA_MATCHA_PRICE : 0);
 
 function renderDrinks() {
   Object.keys(DRINKS).forEach(cat => {
@@ -159,7 +161,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 function openModal(id, cat) {
   const drink = DRINKS[cat].find(d => d.id === id);
   if (!drink || drink.unavailable) return;
-  modal = { drink, cat, sugar: 'Regular', toppings: [], milk: 'Oat', ice: 'Regular', qty: 1, extraMatcha: false, coldWhisked: false };
+  modal = { drink, cat, sugar: 'Regular', toppings: [], milk: 'Oat', ice: 'Regular', qty: 1, extraMatcha: false, creamTop: false };
 
   modalName.textContent = drink.name;
   
@@ -176,8 +178,9 @@ function openModal(id, cat) {
   renderToppings(cat);
   renderMilk();
   renderIce();
-  renderColdWhisked(cat);
   renderExtraMatcha(cat);
+  renderCreamTop();
+  updateAddBtn();
 
   modalOverlay.classList.add('open');
   document.body.style.overflow = 'hidden';
@@ -241,13 +244,6 @@ function drinkShowsMilkNote(drink) {
   return !DRINK_IDS_WITHOUT_MILK.includes(drink.id);
 }
 
-/** Coconut cloud, jasmine matcha, pandan matcha — no cold-whisked option */
-const MATCHA_IDS_WITHOUT_COLD_WHISKED = new Set(['coc', 'jas', 'pan']);
-
-function drinkOffersColdWhisked(drink, cat) {
-  return cat === 'matcha' && drink && !MATCHA_IDS_WITHOUT_COLD_WHISKED.has(drink.id);
-}
-
 function renderMilk() {
   const show = drinkShowsMilkNote(modal.drink);
   milkSection.style.display = show ? '' : 'none';
@@ -268,26 +264,6 @@ function renderIce() {
   });
 }
 
-// Cold whisked (matcha drinks except coc, jas, pan)
-const coldWhiskedSection = document.getElementById('cold-whisked-section');
-const coldWhiskedDivider = document.getElementById('cold-whisked-divider');
-const coldWhiskedBtn = document.getElementById('cold-whisked-btn');
-
-function renderColdWhisked(cat) {
-  const show = drinkOffersColdWhisked(modal.drink, cat);
-  coldWhiskedSection.style.display = show ? '' : 'none';
-  coldWhiskedDivider.style.display = show ? '' : 'none';
-  modal.coldWhisked = false;
-  coldWhiskedBtn.classList.remove('selected');
-  coldWhiskedBtn.setAttribute('aria-pressed', 'false');
-}
-
-coldWhiskedBtn.addEventListener('click', () => {
-  modal.coldWhisked = !modal.coldWhisked;
-  coldWhiskedBtn.classList.toggle('selected', modal.coldWhisked);
-  coldWhiskedBtn.setAttribute('aria-pressed', String(modal.coldWhisked));
-});
-
 // Extra Matcha (matcha drinks only)
 const extraMatchaSection = document.getElementById('extra-matcha-section');
 const extraMatchaDivider = document.getElementById('extra-matcha-divider');
@@ -307,7 +283,33 @@ extraMatchaBtn.addEventListener('click', () => {
   modal.extraMatcha = !modal.extraMatcha;
   extraMatchaBtn.classList.toggle('selected', modal.extraMatcha);
   extraMatchaBtn.setAttribute('aria-pressed', String(modal.extraMatcha));
+  updateAddBtn();
 });
+
+// Cream top (every drink except ones that already come with a cream top)
+const DRINK_IDS_WITH_CREAM_TOP = new Set(['coc', 'ube', 'ein']);
+const creamTopSection = document.getElementById('cream-top-section');
+const creamTopDivider = document.getElementById('cream-top-divider');
+const creamTopBtn = document.getElementById('cream-top-btn');
+
+function renderCreamTop() {
+  const show = !!modal.drink && !DRINK_IDS_WITH_CREAM_TOP.has(modal.drink.id);
+  creamTopSection.style.display = show ? '' : 'none';
+  creamTopDivider.style.display = show ? '' : 'none';
+  modal.creamTop = false;
+  creamTopBtn.classList.remove('selected');
+  creamTopBtn.setAttribute('aria-pressed', 'false');
+}
+
+creamTopBtn.addEventListener('click', () => {
+  modal.creamTop = !modal.creamTop;
+  creamTopBtn.classList.toggle('selected', modal.creamTop);
+  creamTopBtn.setAttribute('aria-pressed', String(modal.creamTop));
+});
+
+function updateAddBtn() {
+  document.getElementById('add-to-order').textContent = 'Add to Order · $' + itemPrice(modal);
+}
 
 document.getElementById('qty-minus').addEventListener('click', () => {
   if (modal.qty > 1) { modal.qty--; qtyNum.textContent = modal.qty; }
@@ -318,11 +320,10 @@ document.getElementById('qty-plus').addEventListener('click', () => {
 
 // Add to order
 document.getElementById('add-to-order').addEventListener('click', () => {
-  const { drink, cat, sugar, toppings, milk, ice, qty, extraMatcha, coldWhisked } = modal;
+  const { drink, cat, sugar, toppings, milk, ice, qty, extraMatcha, creamTop } = modal;
   const tops = toppings.map(t => TOPPINGS.find(x => x.id === t));
-  const cw = drinkOffersColdWhisked(drink, cat) ? coldWhisked : false;
   for (let i = 0; i < qty; i++) {
-    cart.push({ id: Date.now() + i, drink, sugar, toppings: tops, milk, ice, extraMatcha, coldWhisked: cw });
+    cart.push({ id: Date.now() + i, drink, sugar, toppings: tops, milk, ice, extraMatcha, creamTop: !!creamTop && !DRINK_IDS_WITH_CREAM_TOP.has(drink.id) });
   }
   closeModal();
   renderCart();
@@ -348,11 +349,11 @@ function renderCart() {
       <div class="cart-item" data-cart-id="${item.id}">
         <div class="cart-item-icon">${getSVG(item.drink.id, false)}</div>
         <div class="cart-item-info">
-          <div class="cart-item-name">${item.drink.name} · ${PRICE_LABEL}</div>
+          <div class="cart-item-name">${item.drink.name} · $${itemPrice(item)}</div>
           <div class="cart-item-detail">
             Sugar: ${item.sugar} · Ice: ${item.ice}
-            ${item.coldWhisked ? '<br>+ Cold whisked' : ''}
-            ${item.extraMatcha ? '<br>+ Extra Matcha (+1g)' : ''}
+            ${item.extraMatcha ? '<br>+ Extra Matcha (+$1)' : ''}
+            ${item.creamTop ? '<br>+ Cream top' : ''}
             ${item.toppings.length ? '<br>+ ' + item.toppings.map(t => t.label).join(', ') : ''}
           </div>
         </div>
@@ -366,7 +367,7 @@ function renderCart() {
     });
   }
   document.getElementById('place-order-btn').disabled = cart.length === 0;
-  if (cartTotalEl) cartTotalEl.textContent = '$' + (cart.length * PRICE_PER_DRINK).toFixed(2);
+  if (cartTotalEl) cartTotalEl.textContent = '$' + cart.reduce((sum, i) => sum + itemPrice(i), 0).toFixed(2);
 }
 
 function openCart() {
@@ -405,10 +406,11 @@ document.getElementById('place-order-btn').addEventListener('click', async () =>
         name: customerName,
         items: cart.map(i => ({
           name: i.drink.name,
+          extraMatcha: !!i.extraMatcha,
           detail: [
             `Sugar: ${i.sugar}`, `Ice: ${i.ice}`,
-            i.coldWhisked ? 'Cold whisked' : '',
             i.extraMatcha ? 'Extra matcha' : '',
+            i.creamTop ? 'Cream top' : '',
             ...i.toppings.map(t => t.label),
           ].filter(Boolean).join(', '),
         })),
