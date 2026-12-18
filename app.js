@@ -75,13 +75,13 @@ const toast = document.getElementById('toast');
 // ─── RENDER DRINKS ───────────────────────────────────────────
 const CUSTOM_IMAGES = {
   bs: './brown_sugar.png',
-  ein: './matcha_einspanner_clear_v2.jpg',
-  reg: './regular_matcha_clear_v2.jpg',
-  str: './str_matcha_clear_v2.jpg',
-  bbm: './blueberry_matcha_clear_v2.jpg',
-  jas: './jas_matcha_v12_final_clear_v2.jpg',
-  pan: './pandan_matcha_clear_v2.jpg',
-  map: './maple_matcha_v12_final_clear_v2.jpg',
+  ein: './matcha_einspanner_cup.jpg',
+  reg: './regular_matcha_cup.jpg',
+  str: './str_matcha_cup.jpg',
+  bbm: './blueberry_matcha_cup.jpg',
+  jas: './jas_matcha_cup.jpg',
+  pan: './pandan_matcha_cup.jpg',
+  map: './maple_matcha_cup.jpg',
   jstr: './strawberry_jasmine_clear.jpg',
   jman: './mango_jasmine_clear.jpg',
   jpas: './passionfruit_jasmine_clear.jpg',
@@ -89,8 +89,8 @@ const CUSTOM_IMAGES = {
   tt: './thai_tea_clear.jpg',
   tg: './thai_green_tea_clear.jpg',
   jh: './honey_jasmine_clear.jpg',
-  coc: './coconut_cloud_clear.jpg',
-  ube: './ube_matcha_clear.jpg',
+  coc: './coconut_cloud_cup.jpg',
+  ube: './ube_matcha_cup.jpg',
   bct: './banana_bread_matcha_v2.jpg',
 };
 
