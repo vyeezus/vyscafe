@@ -114,9 +114,12 @@ function getSVG(id, large) {
 // Display only; the real price is set in netlify/functions/stripe-checkout.js
 const PRICE_PER_DRINK = 8;
 const PRICE_LABEL = '$' + PRICE_PER_DRINK;
+// Drinks with a different base price (also set in netlify/functions/stripe-checkout.js)
+const DRINK_PRICES = { reg: 7 };
+const drinkBasePrice = (d) => (d && DRINK_PRICES[d.id] != null ? DRINK_PRICES[d.id] : PRICE_PER_DRINK);
 const EXTRA_MATCHA_PRICE = 1; // also set in netlify/functions/stripe-checkout.js
 const CREAM_TOP_PRICE = 0.5; // also set in netlify/functions/stripe-checkout.js
-const itemPrice = (it) => PRICE_PER_DRINK + (it.extraMatcha ? EXTRA_MATCHA_PRICE : 0) + (it.creamTop ? CREAM_TOP_PRICE : 0);
+const itemPrice = (it) => drinkBasePrice(it.drink) + (it.extraMatcha ? EXTRA_MATCHA_PRICE : 0) + (it.creamTop ? CREAM_TOP_PRICE : 0);
 const fmtPrice = (n) => '$' + (Number.isInteger(n) ? n : n.toFixed(2));
 
 function renderDrinks() {
@@ -130,7 +133,7 @@ function renderDrinks() {
           <div class="card-name">${d.popular ? '<span class="tag-favorite"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L15 12L12 22L9 12L12 2Z M2 12L12 15L22 12L12 9L2 12Z"></path></svg></span>' : ''}${d.name}</div>
           ${d.seasonal || d.tag ? `<div class="card-badges">${d.seasonal ? '<div class="tag-seasonal">Seasonal</div>' : ''}${d.tag ? `<div class="tag-seasonal">${d.tag}</div>` : ''}</div>` : ''}
           ${d.unavailable ? '<div class="card-badges"><div class="tag-unavailable">Unavailable</div></div>' : ''}
-          <div class="card-price">${PRICE_LABEL}</div>
+          <div class="card-price">${fmtPrice(drinkBasePrice(d))}</div>
         </div>
         <div class="card-hint">${d.unavailable ? 'Currently unavailable' : 'Customize ✦'}</div>
       </div>`).join('');
@@ -412,6 +415,7 @@ document.getElementById('place-order-btn').addEventListener('click', async () =>
       body: JSON.stringify({
         name: customerName,
         items: cart.map(i => ({
+          id: i.drink.id,
           name: i.drink.name,
           extraMatcha: !!i.extraMatcha,
           creamTop: !!i.creamTop,
